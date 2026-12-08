@@ -71,6 +71,8 @@ export interface CalculationResult {
 
 // Global variables injected by Vite at build time
 declare global {
-  const __GIT_BRANCH__: string;
-  const __GIT_COMMIT__: string;
+  // Version text of this build: "release-<sha7>" for verified release
+  // builds, "build-unknown" for other production builds, and
+  // "<branch>-<commit>" in the dev server.
+  const __APP_VERSION__: string;
 }

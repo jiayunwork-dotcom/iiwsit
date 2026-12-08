@@ -18,6 +18,7 @@ import {
   createFullscreenModal,
   checkAndOpenDiagramFromHash,
 } from './mermaid';
+import { ENTRY_SHA256_META_NAME, verifyEntryIntegrity } from './entry-integrity';
 
 // Initialize the calculator
 const calculator = new ThroughputOptimizationCalculator();
@@ -152,8 +153,45 @@ function calculate() {
   displayResults(result);
 }
 
-// Initialize when DOM is ready
+// Initialize when DOM is ready, but only when the running entry script
+// matches the build pinned by index.html.
 document.addEventListener('DOMContentLoaded', () => {
+  void bootstrap();
+});
+
+/**
+ * Read the expected entry script SHA-256 pinned into the HTML at build time.
+ * Absent in the dev server, where no integrity check is performed.
+ */
+function readExpectedEntrySha256(): string | null {
+  const meta = document.querySelector(`meta[name="${ENTRY_SHA256_META_NAME}"]`);
+  return meta ? meta.getAttribute('content') : null;
+}
+
+/**
+ * Boot sequence: verify the entry script, then initialize the calculator.
+ */
+async function bootstrap(): Promise<void> {
+  const entryMatchesBuild = await verifyEntryIntegrity({
+    scriptUrl: import.meta.url,
+    expectedSha256Hex: readExpectedEntrySha256(),
+  });
+
+  if (!entryMatchesBuild) {
+    // The entry URL served a script from a different production build.
+    // Leave the calculator uninitialized; the footer keeps showing the
+    // version baked into this HTML document.
+    console.warn('Entry script does not match this build; calculator left uninitialized.');
+    return;
+  }
+
+  initApp();
+}
+
+/**
+ * Initialize the calculator UI and all enhancements.
+ */
+function initApp(): void {
   // Initialize KaTeX (non-blocking)
   initKaTeX();
 
@@ -235,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     .catch((err) => {
       console.warn('Mermaid initialization failed:', err);
     });
-});
+}
 
 // ============================================================================
 // Setup Functions (Literate Programming Pattern)

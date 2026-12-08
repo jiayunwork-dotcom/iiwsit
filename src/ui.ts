@@ -15,10 +15,10 @@ import {
 export function displayVersion(): void {
   const versionElement = document.getElementById('app-version');
   if (versionElement) {
-    // These will be replaced at build time by Vite
-    const branch = typeof __GIT_BRANCH__ !== 'undefined' ? __GIT_BRANCH__ : 'dev';
-    const commit = typeof __GIT_COMMIT__ !== 'undefined' ? __GIT_COMMIT__ : 'local';
-    versionElement.textContent = `${branch}-${commit}`;
+    // Replaced at build time by Vite. In production this matches the version
+    // baked into index.html, so the footer text does not change on startup.
+    const version = typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : 'dev-local';
+    versionElement.textContent = version;
   }
 }
 
@@ -483,4 +483,3 @@ function buildBreakEvenInterpretation(breakEvenYearsStr: string): string {
     );
   }
 }
-
